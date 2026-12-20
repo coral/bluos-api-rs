@@ -1,0 +1,3 @@
+<radiotime service="Capture">
+  <item text="sample" id="sample" type="audio" inputType="sample" URL="sample" image="sample" typeIndex="sample" />
+</radiotime>

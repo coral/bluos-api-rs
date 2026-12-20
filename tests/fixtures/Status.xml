@@ -1,0 +1,36 @@
+<status etag="sample">
+  <canMovePlayback>true</canMovePlayback>
+  <canSeek>0</canSeek>
+  <cursor>1</cursor>
+  <db>2</db>
+  <image>sample</image>
+  <indexing>0</indexing>
+  <mid>2</mid>
+  <mode>1</mode>
+  <mute>0</mute>
+  <pid>2</pid>
+  <preset_id>sample</preset_id>
+  <preset_url>sample</preset_url>
+  <prid>0</prid>
+  <quality>2</quality>
+  <repeat>2</repeat>
+  <secs>2</secs>
+  <service>sample</service>
+  <serviceIcon>sample</serviceIcon>
+  <serviceName>sample</serviceName>
+  <serviceType>sample</serviceType>
+  <shuffle>0</shuffle>
+  <sid>2</sid>
+  <sleep />
+  <song>0</song>
+  <state>stream</state>
+  <stationImage>sample</stationImage>
+  <streamFormat>sample</streamFormat>
+  <streamUrl>sample</streamUrl>
+  <syncStat>2</syncStat>
+  <title1>sample</title1>
+  <title2>sample</title2>
+  <twoline_title1>sample</twoline_title1>
+  <twoline_title2>sample</twoline_title2>
+  <volume>2</volume>
+</status>

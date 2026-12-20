@@ -1,6 +1,6 @@
 [package]
 name = "bluos-api-rs"
-version = "1.1.3"
+version = "2.0.0"
 edition = "2024"
 license = "MIT"
 keywords = ["bluos", "control", "api"]
@@ -9,20 +9,40 @@ description = "BluOS API wrappers for Rust"
 repository = "https://github.com/coral/bluos-api-rs"
 
 [dependencies]
-tokio = { version = "1.54.2", features = ["macros", "rt-multi-thread", "sync"], optional = true }
+tokio = { version = "1.55.0", features = [
+    "macros",
+    "rt-multi-thread",
+    "sync",
+    "time",
+], optional = true }
 serde = { version = "1.0.230", features = ["derive"] }
 thiserror = "2.0.21"
-reqwest = { version = "0.13.5", default-features = false, features = ["query"] }
-serde-xml-rs = "0.8.2"
+reqwest = { version = "0.13.5", default-features = false, optional = true }
+roxmltree = "0.21"
+form_urlencoded = "1"
+ureq = { version = "3", optional = true, default-features = false }
+url = { version = "2", optional = true }
 zeroconf = { version = "0.18.0", optional = true }
+lsdp = { version = "3.0.0", default-features = false }
 
 [dev-dependencies]
 anyhow = "1.0.105"
+tokio = { version = "1.55.0", features = ["macros", "rt-multi-thread"] }
 
 [features]
-default = ["discover"]
-discover = ["tokio", "zeroconf"]
+default = ["async", "discover"]
+async = ["dep:reqwest", "dep:url"]
+blocking = ["dep:ureq", "dep:url"]
+discover = ["async", "dep:tokio", "dep:zeroconf", "lsdp/discover"]
 
 [[example]]
 name = "showcase"
 required-features = ["discover"]
+
+[[example]]
+name = "blocking"
+required-features = ["blocking"]
+
+[[example]]
+name = "async"
+required-features = ["async"]

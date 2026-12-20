@@ -1,0 +1,8 @@
+<SyncStatus etag="2" syncStat="2" version="sample" id="sample" db="2" volume="2" name="sample" model="sample" modelName="sample" icon="sample" brand="sample" schemaVersion="2" initialized="true" mac="sample">
+  <externalSource id="2" name="sample" isBluos="true">
+    <item id="1" name="sample" />
+    <item id="2" name="sample" />
+    <item id="2" name="sample" />
+    <item id="2" name="sample" isBluos="true" />
+  </externalSource>
+</SyncStatus>

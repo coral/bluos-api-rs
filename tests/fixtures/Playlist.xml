@@ -1,0 +1,24 @@
+<playlist length="2" id="2" shuffle="0" repeat="2">
+  <song service="sample" id="0">
+    <art>sample</art>
+    <alb>sample</alb>
+    <title>sample</title>
+    <track>1</track>
+    <date>2</date>
+    <time>2</time>
+    <fn>sample</fn>
+    <quality>cd</quality>
+    <image>sample</image>
+  </song>
+  <song service="sample" id="1">
+    <art>sample</art>
+    <alb>sample</alb>
+    <title>sample</title>
+    <track>2</track>
+    <date>2</date>
+    <time>2</time>
+    <fn>sample</fn>
+    <quality>cd</quality>
+    <image>sample</image>
+  </song>
+</playlist>

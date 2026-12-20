@@ -1,0 +1,8 @@
+<browse type="menu">
+  <item browseKey="sample" text="sample" image="sample" type="link" />
+  <item playURL="sample" text="sample" image="sample" type="audio" inputType="sample" />
+  <item browseKey="sample" text="sample" image="sample" type="link" />
+  <item browseKey="sample" text="sample" image="sample" type="link" />
+  <item browseKey="sample" text="sample" image="sample" type="link" />
+  <item browseKey="sample" text="sample" image="sample" type="link" />
+</browse>
