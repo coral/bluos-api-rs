@@ -6,30 +6,25 @@ These are ergonomic wrappers around the [BluOS semi-documented API](https://bluo
 Why would you want this in Rust? Doesn't it make more sense to do something like this in Python or Node? Who would ever use this in Rust? **GOOD QUESTIONS OFTEN LACKS GOOD ANSWERS**
 
 ```rust
-use anyhow::Result;
-use bluos_api_rs::{BluOS, Discovery};
+use bluos_api_rs::{BluOS, Discovery, Result};
 
 #[tokio::main]
 async fn main() -> Result<()> {
-    // Find the first device in our network
+    // Connect to the first player found on the network.
     let device = Discovery::discover_one().await?;
+    let player = BluOS::from_player(device.into())?;
 
-    // Create a new BluOS device from the discovered address
-    let bluos = BluOS::new_from_discovered(device)?;
+    let status = player.status().await?;
+    println!("Playback state: {:?}", status.state);
 
-    // Print the status
-    let status = bluos.status().await?;
-    dbg!(status);
-
-    // List items in the play queue
-    let playlist = bluos.queue(None).await?;
-    for n in playlist.entries {
-        println!("{}", n.title.unwrap_or_default());
+    // List the tracks in the play queue.
+    for song in player.queue().await?.songs() {
+        let song = song?;
+        println!("{}", song.title.as_deref().unwrap_or("Unknown title"));
     }
 
-    // Resume playback
-    bluos.play().await?;
-    
+    // Resume playback.
+    player.play().await?;
     Ok(())
 }
 ```
