@@ -262,7 +262,7 @@ pub struct AlarmSchedule<'a> {
     pub timezone: &'a str,
 }
 impl AlarmSchedule<'_> {
-    pub fn request(&self) -> Request<Reply> {
+    pub fn request(&self) -> Request<Update<Alarms>> {
         let days = self
             .days
             .map(|v| if v { '1' } else { '0' })

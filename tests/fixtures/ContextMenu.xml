@@ -1,0 +1,17 @@
+<contextMenu xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" image="sample" subTitle="sample" title="sample" version="1" xsi:noNamespaceSchemaLocation="sample">
+  <item icon="sample" text="sample">
+    <action type="sample" URI="/example" refreshScreen="true" haptic="true" notification="sample" notificationIcon="sample" />
+  </item>
+  <item icon="sample" text="sample">
+    <action type="sample" URI="/example" resultType="sample" title="sample" service="LocalMusic" />
+  </item>
+  <item icon="sample" text="sample">
+    <action type="sample" URI="/example" resultType="sample" title="sample" service="LocalMusic" />
+  </item>
+  <item icon="sample" text="sample">
+    <action type="sample" URI="/example" resultType="sample" title="sample" service="LocalMusic" />
+  </item>
+  <item icon="sample" text="sample">
+    <action type="sample" URI="/example" refreshScreen="true" haptic="true" notification="sample" />
+  </item>
+</contextMenu>

@@ -15,27 +15,27 @@ macro_rules! devices_operations {
                 Request::get("/SetMaster")
             }
 
-            fn slave_volume(player: SocketAddr) -> Element {
+            fn slave_volume(player: SocketAddr) -> SlaveVolume {
                 group("/SlaveVolume", &[player])
             }
 
-            fn adjust_slave_volume(player: SocketAddr, db: f64) -> Reply {
+            fn adjust_slave_volume(player: SocketAddr, db: f64) -> Update<SlaveVolume> {
                 group("/SlaveVolume", &[player])
                     .param("db", db)
                     .check(db.is_finite(), "db")
             }
 
-            fn unpaired_players() -> Element {
+            fn unpaired_players() -> UnpairedPlayers {
                 Request::get("/GetUnpairedSlaves")
             }
 
-            fn pair_player(player: SocketAddr, channel: &str) -> Reply {
+            fn pair_player(player: SocketAddr, channel: &str) -> Update<GroupAdded> {
                 group("/AddSlave", &[player])
                     .param("pairSlave", 1)
                     .param("slaveChannelMode", channel)
             }
 
-            fn fixed_group(players: &[SocketAddr], options: Params<'_>) -> Reply {
+            fn fixed_group(players: &[SocketAddr], options: Params<'_>) -> Update<GroupAdded> {
                 group("/AddSlave", players).params(options)
             }
 

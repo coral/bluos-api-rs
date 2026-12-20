@@ -35,7 +35,7 @@ macro_rules! inputs_operations {
                     .check(index > 0, "input index")
             }
 
-            fn bluetooth_mode(mode: BluetoothMode) -> Reply {
+            fn bluetooth_mode(mode: BluetoothMode) -> Update<AudioModes> {
                 Request::get("/audiomodes").param("bluetoothAutoplay", mode as u8)
             }
         }

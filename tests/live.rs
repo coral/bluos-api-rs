@@ -24,7 +24,11 @@ async fn read_only() -> Result<()> {
     b.expanded_settings()?;
     p.input_settings().await?;
     b.settings_menu("audio", 36)?;
-    p.services().await?;
+    for entry in p.services().await?.services() {
+        entry?;
+    }
+    b.playlist_options(&[])?;
+    b.shares()?;
     b.radio_browse(&[])?;
     p.alarms().await?;
     b.version()?;
@@ -45,7 +49,15 @@ async fn read_only() -> Result<()> {
     let page = &[("start", "0"), ("end", "1")];
     p.artists(page).await?;
     b.albums(page)?;
-    p.songs(page).await?;
+    let songs = p.songs(page).await?;
+    if let Some(artist) = songs.entries.iter().find_map(|s| s.artist.as_deref()) {
+        let filter = &[("artist", artist), ("start", "0"), ("end", "2")];
+        p.artists(filter).await?;
+        b.albums(filter)?;
+        p.library_search(&[("expr", artist), ("start", "0"), ("end", "2")])
+            .await?;
+    }
+    b.library_playlists(page)?;
     b.genres(page)?;
     p.composers(page).await?;
     b.folders(page)?;

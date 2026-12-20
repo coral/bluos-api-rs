@@ -1,0 +1,22 @@
+<queue offset="0" total="2" id="1" modified="false">
+  <refreshOnStatusChange key="sample" value="1" />
+  <button text="sample" backgroundColor="sample" textColor="sample" icon="sample">
+    <action type="sample" URI="/example" resultType="sample" title="sample" />
+  </button>
+  <button text="sample" backgroundColor="sample" textColor="sample" icon="sample">
+    <action type="sample" URI="/example" />
+  </button>
+  <button text="sample" backgroundColor="sample" textColor="sample" icon="sample">
+    <action type="sample" URI="/example" refreshScreen="true" haptic="true" notification="sample" />
+  </button>
+  <item image="sample" title="sample" subTitle="sample" subSubTitle="sample" quality="cd" duration="22:43">
+    <action type="sample" URI="/example" haptic="true" />
+    <contextMenu type="sample" URI="/example" resultType="sample" />
+    <nowPlayingMatch key="sample" value="1" />
+  </item>
+  <item image="sample" title="sample" subTitle="sample" subSubTitle="sample" quality="cd" duration="31:09">
+    <action type="sample" URI="/example" haptic="true" />
+    <contextMenu type="sample" URI="/example" resultType="sample" />
+    <nowPlayingMatch key="sample" value="1" />
+  </item>
+</queue>

@@ -1,0 +1,20 @@
+<settings pageId="sample" schemaVersion="1">
+  <menuGroup id="sample" defaults="false" displayName="sample" icon="sample" url="/example">
+    <setting id="sample" name="sample" displayName="sample" url="/example" icon="sample" class="sample" value="sample" description="sample">
+      <value displayName="sample" name="sample" />
+      <value displayName="sample" name="sample" />
+      <value displayName="sample" name="sample" />
+      <value displayName="sample" name="sample" />
+    </setting>
+    <setting id="sample" name="sample" displayName="sample" url="/example" icon="sample" class="sample" value="sample" description="sample" hideIfDisabled="true">
+      <value displayName="sample" name="sample" />
+      <value displayName="sample" name="sample" />
+      <value displayName="sample" name="sample" />
+      <value displayName="sample" name="sample" />
+    </setting>
+    <setting id="sample" name="sample" displayName="sample" url="/example" icon="sample" class="sample" value="sample" hideIfDisabled="true">
+      <value min="-80" max="0" minRange="1" units="sample" />
+    </setting>
+    <setting id="sample" name="sample" displayName="sample" url="/example" icon="sample" class="sample" style="sample" />
+  </menuGroup>
+</settings>

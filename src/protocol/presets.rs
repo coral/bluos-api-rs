@@ -16,7 +16,7 @@ macro_rules! presets_operations {
                 )
             }
 
-            fn set_preset(id: u32, name: &str, encoded_url: &str, options: Params<'_>) -> Reply {
+            fn set_preset(id: u32, name: &str, encoded_url: &str, options: Params<'_>) -> Update<Presets> {
                 Request::get("/SetPreset")
                     .param("id", id)
                     .param("name", name)
@@ -24,7 +24,7 @@ macro_rules! presets_operations {
                     .params(options)
             }
 
-            fn delete_preset(id: u32) -> Reply {
+            fn delete_preset(id: u32) -> Update<Presets> {
                 Request::get("/SetPreset")
                     .param("delete", 1)
                     .param("id", id)

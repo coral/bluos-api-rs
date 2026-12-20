@@ -1,0 +1,5 @@
+<addToPlaylistOptions service="sample">
+  <urlPath>/example</urlPath>
+  <requestParameter>sample</requestParameter>
+  <playlists service="LocalMusic" create="1" serviceName="sample" serviceIcon="sample" />
+</addToPlaylistOptions>

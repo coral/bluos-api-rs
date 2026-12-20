@@ -1,4 +1,4 @@
-use crate::{Error, Request, Result, protocol};
+use crate::{Error, Request, Result};
 use serde::{Deserialize, Serialize};
 use std::{collections::BTreeMap, str::FromStr};
 
@@ -123,11 +123,18 @@ impl Decode for Reply {
     }
 }
 macro_rules! model {
-    ($ty:ident, $root:literal, {$($field:ident: $t:ty = $key:literal),* $(,)?}) => {
+    ($ty:ident, $root:literal, {$($field:ident: $t:ty = $key:literal),* $(,)?}
+        $(, |$node:ident| {$($extra:ident: $kind:ty = $value:expr),* $(,)?})?
+    ) => {
         #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
         pub struct $ty {
             $(pub $field: Option<$t>,)*
+            $($(pub $extra: $kind,)*)?
             pub raw: Element,
+        }
+        impl XmlModel for $ty {
+            const ROOT: &'static str = $root;
+            fn from_xml_element(element: Element) -> Result<Self> { Self::from_element(element) }
         }
         impl Decode for $ty {
             fn decode(bytes: &[u8]) -> Result<Self> {
@@ -139,7 +146,12 @@ macro_rules! model {
                 if !raw.name.eq_ignore_ascii_case($root) {
                     return Err(Error::Malformed(format!("expected {}, received {}", $root, raw.name)));
                 }
-                Ok(Self { $($field: raw.value($key)?,)* raw })
+                $(let $node = &raw;)?
+                Ok(Self {
+                    $($field: raw.value($key)?,)*
+                    $($($extra: $value,)*)?
+                    raw
+                })
             }
         }
         impl std::ops::Deref for $ty {
@@ -170,6 +182,13 @@ impl FromStr for State {
         })
     }
 }
+mod devices;
+mod library;
+mod ui;
+pub use devices::*;
+pub use library::*;
+pub use ui::*;
+
 model!(Status, "status", {
     etag: String = "etag",
     state: State = "state",
@@ -191,6 +210,7 @@ model!(Status, "status", {
     service: String = "service",
     service_icon: String = "serviceIcon",
     service_name: String = "serviceName",
+    service_type: String = "serviceType",
     image: String = "image",
     station_image: String = "stationImage",
     filename: String = "fn",
@@ -216,6 +236,12 @@ model!(Status, "status", {
     notify_url: String = "notifyurl",
     preset_id: String = "preset_id",
     preset_url: String = "preset_url",
+}, |e| {
+    audio_quality: Option<Quality> = e.value("quality")?,
+    repeat_mode: Option<RepeatMode> = e.value("repeat")?,
+    muted: Option<bool> = e.flag("mute")?,
+    shuffled: Option<bool> = e.flag("shuffle")?,
+    sleep_minutes: Option<u32> = e.value("sleep")?,
 });
 impl Status {
     pub fn actions(&self) -> impl Iterator<Item = &Element> {
@@ -243,12 +269,28 @@ model!(SyncStatus, "SyncStatus", {
     icon: String = "icon",
     group: String = "group",
     zone: String = "zone",
+    channel_mode: String = "channelMode",
+    channel_name: String = "channelName",
+    distance: f64 = "distance",
+    waiting_to_pair_duration: u32 = "waitingToPairDuration",
     sync_stat: i64 = "syncStat",
     volume: i16 = "volume",
     db: f64 = "db",
     mute: u8 = "mute",
     mute_volume: i16 = "muteVolume",
     mute_db: f64 = "muteDb",
+}, |e| {
+    initialized: Option<bool> = e.flag("initialized")?,
+    zone_master: Option<bool> = e.flag("zoneMaster")?,
+    zone_controller: Option<bool> = e.flag("zoneController")?,
+    managed_zone_slave: Option<bool> = e.flag("managedZoneSlave")?,
+    pair_slave_only: Option<bool> = e.flag("pairSlaveOnly")?,
+    waiting_to_pair: Option<bool> = e.flag("waitingToPair")?,
+    has_subwoofer: Option<bool> = e.flag("hasSubwoofer")?,
+    bluetooth_output: Option<BluetoothOutput> = e.model()?,
+    zone_options: Option<ZoneOptions> = e.model()?,
+    slave_volume: Option<SlaveVolume> = e.model()?,
+    external_source: Option<ExternalSource> = e.child("externalSource").map(ExternalSource::read).transpose()?,
 });
 model!(Volume, "volume", {
     level: i16 = "#text",
@@ -259,6 +301,8 @@ model!(Volume, "volume", {
     mute_db: f64 = "muteDb",
     etag: String = "etag",
     source: String = "source",
+}, |e| {
+    muted: Option<bool> = e.flag("mute")?,
 });
 model!(Playback, "state", {
     state: State = "#text",
@@ -273,10 +317,23 @@ model!(Playlist, "playlist", {
     modified: u8 = "modified",
     shuffle: u8 = "shuffle",
     repeat: u8 = "repeat",
+}, |e| {
+    repeat_mode: Option<RepeatMode> = e.value("repeat")?,
+    shuffled: Option<bool> = e.flag("shuffle")?,
 });
 model!(Song, "song", {
     id: i64 = "id",
-    song_id: String = "songid",
+    sample_rate: u32 = "samplerate",
+    sample_bits: u16 = "samplebits",
+    channels: u16 = "channels",
+    bitrate: u64 = "bitrate",
+    audio_type: String = "atype",
+    album_artist: String = "albumartist",
+    composer: String = "composer",
+    track: String = "track",
+    disc: String = "discno",
+    date: String = "date",
+    duration_seconds: u64 = "time",
     album_id: String = "albumid",
     artist_id: String = "artistid",
     title: String = "title",
@@ -286,6 +343,9 @@ model!(Song, "song", {
     quality: String = "quality",
     service: String = "service",
     image: String = "image",
+}, |e| {
+    song_id: Option<String> = e.get("songID").or_else(|| e.get("songid")).map(str::to_owned),
+    audio_quality: Option<Quality> = e.value("quality")?,
 });
 model!(Browse, "browse", {
     sid: String = "sid",
@@ -313,10 +373,14 @@ model!(Presets, "presets", {
     prid: i64 = "prid",
 });
 model!(Preset, "preset", {
+    volume: i16 = "volume",
     id: u32 = "id",
     name: String = "name",
     url: String = "url",
     image: String = "image",
+}, |e| {
+    shuffle: Option<bool> = e.flag("shuffle")?,
+    can_shuffle: Option<bool> = e.flag("canShuffle")?,
 });
 model!(Saved, "saved", {
     entries: u64 = "entries",
@@ -338,6 +402,8 @@ model!(Radio, "radiotime", {
 model!(Settings, "settings", {
     schema_version: u32 = "schemaVersion",
     page_id: String = "pageId",
+}, |e| {
+    groups: Vec<SettingsGroup> = devices::groups(e)?,
 });
 model!(Services, "services", {
     schema_version: u32 = "schemaVersion",
@@ -345,11 +411,15 @@ model!(Services, "services", {
 });
 model!(Alarms, "alarms", {
     supports_end_time: String = "supportsEndTime",
+}, |e| {
+    end_time_supported: Option<bool> = e.flag("supportsEndTime")?,
 });
 model!(Screen, "screen", {
     id: String = "id",
     title: String = "screenTitle",
     version: String = "version",
+}, |e| {
+    sections: Vec<UiNode> = ui::nodes(e)?,
 });
 model!(GroupAdded, "addSlave", {});
 model!(Loaded, "loaded", {
@@ -383,6 +453,9 @@ entries!(Playlist, songs, "song", Song);
 entries!(Presets, presets, "preset", Preset);
 entries!(Browse, entries, "item", BrowseItem);
 impl BrowseItem {
+    pub fn context_items(&self) -> impl Iterator<Item = Result<BrowseItem>> {
+        self.context_menu().cloned().map(BrowseItem::from_element)
+    }
     pub fn context_menu(&self) -> impl Iterator<Item = &Element> {
         self.child("contextMenu")
             .into_iter()
@@ -416,10 +489,6 @@ model!(Action, "action", {
     icon: String = "icon",
     hide: u8 = "hide",
 });
-model!(Slave, "slave", {
-    id: String = "id",
-    port: u16 = "port",
-});
 model!(Master, "master", {
     host: String = "#text",
     port: u16 = "port",
@@ -437,12 +506,20 @@ model!(Alarm, "alarm", {
     service: String = "service",
     url: String = "url",
     image: String = "image",
+}, |e| {
+    enabled: Option<bool> = e.flag("enable")?,
+    fade_in: Option<bool> = e.flag("fadein")?,
+    shuffle: Option<bool> = e.flag("shuffle")?,
+    can_shuffle: Option<bool> = e.flag("canShuffle")?,
+    use_backup: Option<bool> = e.flag("useBackup")?,
 });
 model!(Service, "service", {
     name: String = "name",
     display_name: String = "displayname",
     kind: String = "type",
     icon: String = "icon",
+}, |e| {
+    requests: Vec<ServiceRequest> = devices::requests(e)?,
 });
 model!(Setting, "setting", {
     id: String = "id",
@@ -452,6 +529,9 @@ model!(Setting, "setting", {
     name: String = "name",
     description: String = "description",
     class: String = "class",
+}, |e| {
+    options: Vec<SettingValue> = e.items("value").map(SettingValue::read).collect::<Result<_>>()?,
+    refresh: Option<bool> = e.flag("refresh")?,
 });
 model!(Category, "category", {
     text: String = "text",
@@ -463,16 +543,36 @@ model!(Source, "item", {
     url: String = "URL",
     input_type: String = "inputType",
     type_index: String = "typeIndex",
+    kind: String = "type",
+    service_type: String = "serviceType",
+    key: String = "key",
     player_name: String = "playerName",
+    guide_id: String = "guide_id",
+    preset_id: String = "preset_id",
+    item: String = "item",
+    current_track: String = "current_track",
+    subtext: String = "subtext",
+    playing: String = "playing",
+    playing_image: String = "playing_image",
+    topic_duration: String = "topic_duration",
+    is_preset: String = "is_preset",
+    has_profile: String = "has_profile",
     text: String = "text",
     image: String = "image",
 });
+entries!(SyncStatus, zone_slaves, "zoneSlave", ZoneSlave);
+entries!(GroupAdded, zone_slaves, "zoneSlave", ZoneSlave);
 entries!(SyncStatus, slaves, "slave", Slave);
 entries!(GroupAdded, slaves, "slave", Slave);
 entries!(Alarms, alarms, "alarm", Alarm);
 entries!(Services, services, "service", Service);
 entries!(Browse, categories, "category", Category);
 entries!(Category, entries, "item", BrowseItem);
+model!(RadioCategory, "category", {
+    text: String = "text",
+});
+entries!(Radio, categories, "category", RadioCategory);
+entries!(RadioCategory, sources, "item", Source);
 entries!(Radio, sources, "item", Source);
 impl Radio {
     pub fn remote_sources(&self) -> impl Iterator<Item = Result<Source>> {
@@ -508,6 +608,13 @@ impl SyncStatus {
     }
 }
 impl Element {
+    /// Decode an optional child using the model's XML tag.
+    pub fn model<T: XmlModel>(&self) -> Result<Option<T>> {
+        self.child(T::ROOT)
+            .cloned()
+            .map(T::from_xml_element)
+            .transpose()
+    }
     pub fn battery(&self) -> Result<Option<Battery>> {
         self.child("battery")
             .cloned()
@@ -517,7 +624,7 @@ impl Element {
     pub fn advertised(&self, key: &str) -> Result<Request<Reply>> {
         self.get(key)
             .filter(|v| !v.is_empty())
-            .map(protocol::action)
+            .map(Request::get)
             .ok_or(Error::Unsupported)
     }
 }
@@ -530,32 +637,7 @@ impl Status {
 impl Element {
     /// Bind a Services request template to a selected item without performing I/O.
     pub fn bind(&self, item: &Element) -> Result<Request<Reply>> {
-        let mut req = self.advertised("url")?;
-        for parameter in &self.children {
-            match parameter.name.as_str() {
-                "requestParameter" => {
-                    let (key, value) = parameter
-                        .text
-                        .trim()
-                        .split_once('=')
-                        .ok_or(Error::Invalid("requestParameter"))?;
-                    req = req.param(key, value);
-                }
-                "requestItemParameter" => {
-                    let key = parameter
-                        .get("name")
-                        .ok_or(Error::Invalid("parameter name"))?;
-                    let source = parameter.get("source").unwrap_or(key);
-                    if let Some(value) = item.get(source) {
-                        req = req.param(key, value);
-                    } else if !parameter.flag("optional")?.unwrap_or(false) {
-                        return Err(Error::Invalid("missing item parameter"));
-                    }
-                }
-                _ => {}
-            }
-        }
-        Ok(req)
+        ServiceRequest::try_from(self)?.bind(item)
     }
 
     pub fn ui_route(&self, id: &str) -> Result<Request<Reply>> {
@@ -565,3 +647,64 @@ impl Element {
             .advertised("URI")
     }
 }
+
+/// Some firmware versions acknowledge a write without returning the updated resource.
+#[derive(Debug, Clone, PartialEq)]
+pub enum Update<T> {
+    Updated(T),
+    Empty,
+    Other(Reply),
+}
+pub trait XmlModel: Sized {
+    const ROOT: &'static str;
+    fn from_xml_element(element: Element) -> Result<Self>;
+}
+impl<T: XmlModel> Decode for Update<T> {
+    fn decode(bytes: &[u8]) -> Result<Self> {
+        match Reply::decode(bytes)? {
+            Reply::Empty => Ok(Self::Empty),
+            Reply::Xml(e) if e.name.eq_ignore_ascii_case(T::ROOT) => {
+                T::from_xml_element(e).map(Self::Updated)
+            }
+            other => Ok(Self::Other(other)),
+        }
+    }
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub enum ActionResult {
+    Skip,
+    Back,
+    Love { liked: bool, skip: bool },
+    Notification(String),
+    Other(Reply),
+}
+impl Decode for ActionResult {
+    fn decode(bytes: &[u8]) -> Result<Self> {
+        let reply = Reply::decode(bytes)?;
+        if let Reply::Xml(e) = &reply {
+            match e.name.as_str() {
+                "skip" => return Ok(Self::Skip),
+                "back" => return Ok(Self::Back),
+                "love" => {
+                    return Ok(Self::Love {
+                        liked: e
+                            .flag("#text")?
+                            .ok_or_else(|| Error::Malformed("love".into()))?,
+                        skip: e.flag("skip")?.unwrap_or(false),
+                    });
+                }
+                "response" => return Ok(Self::Notification(e.text.clone())),
+                _ => {}
+            }
+        }
+        Ok(Self::Other(reply))
+    }
+}
+model!(MediaInfo, "info", {
+    title: String = "title",
+    artist: String = "artist",
+    album: String = "album",
+    image: String = "image",
+    service: String = "service",
+});

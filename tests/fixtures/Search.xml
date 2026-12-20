@@ -1,0 +1,43 @@
+<search end="2" expr="1" start="0" id="1" service="LocalMusic">
+  <artists end="2" expr="1" start="0" id="1" service="LocalMusic">
+    <artist>
+      <name>1</name>
+    </artist>
+    <artist>
+      <name>sample</name>
+    </artist>
+  </artists>
+  <albums end="2" expr="1" start="0" id="1" service="LocalMusic">
+    <album tracks="9">
+      <title>1</title>
+      <art>1</art>
+      <cover>sample</cover>
+    </album>
+  </albums>
+  <songs end="2" expr="1" start="0" id="1" service="LocalMusic">
+    <song>
+      <title>1</title>
+      <art>1</art>
+      <alb>1</alb>
+      <fn>sample</fn>
+      <track>1</track>
+      <discno>1</discno>
+    </song>
+    <song>
+      <title>sample</title>
+      <art>sample</art>
+      <alb>sample</alb>
+      <fn>sample</fn>
+      <track>1</track>
+      <discno>1</discno>
+    </song>
+    <song>
+      <title>sample</title>
+      <art>sample</art>
+      <alb>sample</alb>
+      <fn>sample</fn>
+      <track>3</track>
+      <discno>1</discno>
+    </song>
+  </songs>
+</search>

@@ -15,11 +15,11 @@ macro_rules! settings_operations {
                     .param("schemaVersion", schema)
             }
 
-            fn audio_modes() -> Reply {
+            fn audio_modes() -> Update<AudioModes> {
                 Request::get("/audiomodes")
             }
 
-            fn set_audio_mode(key: &str, value: &str) -> Reply {
+            fn set_audio_mode(key: &str, value: &str) -> Update<AudioModes> {
                 Request::get("/audiomodes").param(key, value)
             }
 
@@ -31,19 +31,19 @@ macro_rules! settings_operations {
                 Request::get("/Name").param("set", name)
             }
 
-            fn bluetooth_devices() -> Element {
+            fn bluetooth_devices() -> BluetoothDevices {
                 Request::get("/BTDevices")
             }
 
-            fn connect_bluetooth(id: &str) -> Reply {
+            fn connect_bluetooth(id: &str) -> Update<BluetoothDevices> {
                 Request::get("/BTDevices").param("connect", id)
             }
 
-            fn disconnect_bluetooth() -> Reply {
+            fn disconnect_bluetooth() -> Update<BluetoothDevices> {
                 Request::get("/BTDevices?disconnect=1")
             }
 
-            fn unpair_bluetooth(id: &str) -> Reply {
+            fn unpair_bluetooth(id: &str) -> Update<BluetoothDevices> {
                 Request::get("/BTDevices").param("unpair", id)
             }
         }

@@ -47,7 +47,7 @@ macro_rules! transport_operations {
                 Request::get("/Repeat").param("state", mode as u8)
             }
 
-            fn action(uri: &str) -> Reply {
+            fn action(uri: &str) -> ActionResult {
                 Request::get(uri)
             }
         }

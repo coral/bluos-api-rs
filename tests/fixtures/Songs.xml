@@ -1,0 +1,38 @@
+<songs end="2" start="0" id="1" service="LocalMusic">
+  <song samplerate="44100" samplebits="16" channels="2" bitrate="211000" atype="mp3">
+    <songID>sample</songID>
+    <art>1</art>
+    <alb>1</alb>
+    <title>sample</title>
+    <track>4</track>
+    <date>2008</date>
+    <time>223</time>
+    <discno>1</discno>
+    <quality>211000</quality>
+    <fn>sample</fn>
+  </song>
+  <song samplerate="44100" samplebits="16" channels="2" bitrate="737049" atype="flc">
+    <songID>sample</songID>
+    <art>sample</art>
+    <alb>sample</alb>
+    <title>sample</title>
+    <track>10</track>
+    <date>2021</date>
+    <time>412</time>
+    <albumartist>sample</albumartist>
+    <quality>cd</quality>
+    <fn>sample</fn>
+  </song>
+  <song samplerate="44100" samplebits="16" channels="2" bitrate="198000" atype="mp3">
+    <songID>sample</songID>
+    <art>sample</art>
+    <alb>sample</alb>
+    <title>sample</title>
+    <track>1</track>
+    <date>2005</date>
+    <time>120</time>
+    <discno>1</discno>
+    <quality>198000</quality>
+    <fn>sample</fn>
+  </song>
+</songs>

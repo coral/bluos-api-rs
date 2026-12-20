@@ -11,11 +11,11 @@ macro_rules! system_operations {
                 Request::get("/Doorbell?play=1")
             }
 
-            fn version() -> Element {
+            fn version() -> Version {
                 Request::get("/Version")
             }
 
-            fn git_version() -> Element {
+            fn git_version() -> Version {
                 Request::get("/GitVersion")
             }
 
@@ -49,7 +49,7 @@ macro_rules! system_operations {
                 Request::get("/SetInitialized")
             }
 
-            fn upgrade(command: &str) -> Reply {
+            fn upgrade(command: &str) -> Update<UpgradeStatus> {
                 Request::get("/upgrade").param("upgrade", command)
             }
         }

@@ -1,7 +1,7 @@
 macro_rules! ui_operations {
     ($emit:ident) => {
         $emit! {
-            fn ui_configuration() -> Element {
+            fn ui_configuration() -> UiConfiguration {
                 Request::get("/ui/Configuration")
             }
 
@@ -33,18 +33,18 @@ macro_rules! ui_operations {
                 Request::get("/ui/presets")
             }
 
-            fn ui_queue(start: u64, end: u64) -> Element {
+            fn ui_queue(start: u64, end: u64) -> UiQueue {
                 Request::get("/ui/Queue")
                     .param("start", start)
                     .param("end", end)
                     .check(start <= end, "page")
             }
 
-            fn now_playing_menu() -> Element {
+            fn now_playing_menu() -> ContextMenu {
                 Request::get("/ui/nowPlayingCM")
             }
 
-            fn queue_item_menu(id: u64) -> Element {
+            fn queue_item_menu(id: u64) -> ContextMenu {
                 Request::get("/ui/queueItemCM").param("id", id)
             }
 

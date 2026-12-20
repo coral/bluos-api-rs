@@ -1,0 +1,38 @@
+<screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="sample" version="1" screenTitle="sample" id="sample" refreshOnPlayerChange="true">
+  <refreshOnStatusChange key="sample" value="1" />
+  <menuAction type="sample">
+    <action type="sample" URI="/example" title="sample" refreshScreen="true" />
+  </menuAction>
+  <row id="sample" title="sample" scrollable="true" solidBackground="false">
+    <menuAction text="sample">
+      <action type="sample" URI="/example" title="sample" refreshScreen="true" />
+    </menuAction>
+    <input title="sample" icon="sample">
+      <action type="sample" URI="/example" haptic="true" />
+      <nowPlayingMatch key="sample" value="sample" />
+    </input>
+  </row>
+  <row id="sample" title="sample" solidBackground="false">
+    <menuAction text="sample">
+      <action type="sample" URI="/example" title="sample" refreshScreen="true" />
+    </menuAction>
+    <list>
+      <service icon="sample" title="sample" isLink="true" service="LocalMusic">
+        <action type="sample" URI="/example" title="sample" service="LocalMusic" />
+        <nowPlayingMatch key="sample" value="LocalMusic" />
+      </service>
+      <service icon="sample" title="sample" isLink="true" service="sample">
+        <action type="sample" URI="/example" resultType="sample" title="sample" service="sample" />
+        <nowPlayingMatch key="sample" value="sample" />
+      </service>
+      <service icon="sample" title="sample" isLink="true" service="sample">
+        <action type="sample" URI="/example" resultType="sample" title="sample" service="sample" />
+        <nowPlayingMatch key="sample" value="sample" />
+      </service>
+      <service icon="sample" title="sample" isLink="true" service="sample">
+        <action type="sample" URI="/example" resultType="sample" title="sample" service="sample" />
+        <nowPlayingMatch key="sample" value="sample" />
+      </service>
+    </list>
+  </row>
+</screen>

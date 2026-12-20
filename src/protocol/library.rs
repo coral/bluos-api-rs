@@ -11,7 +11,7 @@ macro_rules! library_operations {
                 Request::get("/Add").params(params)
             }
 
-            fn playlist_options(params: Params<'_>) -> Element {
+            fn playlist_options(params: Params<'_>) -> PlaylistOptions {
                 Request::get("/AddToPlaylistOptions").params(params)
             }
 
@@ -19,7 +19,7 @@ macro_rules! library_operations {
                 Request::get("/AddToPlaylist").params(params)
             }
 
-            fn playlists(params: Params<'_>) -> Element {
+            fn playlists(params: Params<'_>) -> Playlists {
                 Request::get("/Playlists").params(params)
             }
 
@@ -35,11 +35,11 @@ macro_rules! library_operations {
                 Request::get("/RadioBrowse").params(params)
             }
 
-            fn radio_search(params: Params<'_>) -> Element {
+            fn radio_search(params: Params<'_>) -> Radio {
                 Request::get("/RadioSearch").params(params)
             }
 
-            fn radio_presets() -> Element {
+            fn radio_presets() -> Radio {
                 Request::get("/RadioPresets")
             }
 
@@ -55,45 +55,45 @@ macro_rules! library_operations {
                 Request::get("/Services")
             }
 
-            fn info(params: Params<'_>) -> Element {
+            fn info(params: Params<'_>) -> MediaInfo {
                 Request::get("/Info").params(params)
             }
 
-            fn artists(params: Params<'_>) -> Element {
+            fn artists(params: Params<'_>) -> Artists {
                 Request::get("/Artists").params(params)
             }
 
-            fn albums(params: Params<'_>) -> Element {
+            fn albums(params: Params<'_>) -> Albums {
                 Request::get("/Albums").params(params)
             }
 
-            fn songs(params: Params<'_>) -> Element {
+            fn songs(params: Params<'_>) -> Songs {
                 Request::get("/Songs").params(params)
             }
 
-            fn genres(params: Params<'_>) -> Element {
+            fn genres(params: Params<'_>) -> Genres {
                 Request::get("/Genres").params(params)
             }
 
-            fn composers(params: Params<'_>) -> Element {
+            fn composers(params: Params<'_>) -> Composers {
                 Request::get("/library/v1/Composers")
                     .target(Target::Library)
                     .params(params)
             }
 
-            fn folders(params: Params<'_>) -> Element {
+            fn folders(params: Params<'_>) -> Folders {
                 Request::get("/library/v1/Folders")
                     .target(Target::Library)
                     .params(params)
             }
 
-            fn library_playlists(params: Params<'_>) -> Element {
+            fn library_playlists(params: Params<'_>) -> Playlists {
                 Request::get("/library/v1/Playlists")
                     .target(Target::Library)
                     .params(params)
             }
 
-            fn library_search(params: Params<'_>) -> Element {
+            fn library_search(params: Params<'_>) -> LibrarySearch {
                 Request::get("/library/v1/Search")
                     .target(Target::Library)
                     .params(params)
@@ -109,11 +109,11 @@ macro_rules! library_operations {
                 Request::get("/Reindex")
             }
 
-            fn shares() -> Element {
+            fn shares() -> Shares {
                 Request::get("/Shares").target(Target::Admin)
             }
 
-            fn add_share(name: &str, username: &str, password: &str) -> Reply {
+            fn add_share(name: &str, username: &str, password: &str) -> Update<Shares> {
                 Request::get("/AddShare").target(Target::Admin).form(&[
                     ("sharename", name),
                     ("username", username),
@@ -121,7 +121,7 @@ macro_rules! library_operations {
                 ])
             }
 
-            fn remove_share(name: &str) -> Reply {
+            fn remove_share(name: &str) -> Update<Shares> {
                 Request::get("/RemoveShare")
                     .target(Target::Admin)
                     .form(&[("sharename", name)])
