@@ -1,18 +1,8 @@
-#[cfg(not(feature = "discover"))]
-fn main() {
-    println!("This example needs the discover feature to be enabled");
-}
-
-#[cfg(feature = "discover")]
 #[tokio::main]
 async fn main() -> anyhow::Result<()> {
     use anyhow::Context;
     use bluos_api_rs::{BluOS, Discovery};
 
-    // Doing it manually
-    //let bluos = BluOS::new(Ipv4Addr::from_str("10.0.1.36")?, None).await?;
-
-    // Manually is boring, let's use mDNS to discover this!
     // Find the first device in our network
     let device = Discovery::discover_one().await.context("discover_one")?;
 
@@ -36,8 +26,8 @@ async fn main() -> anyhow::Result<()> {
     let browse = bluos.browse(None).await.context("browse")?;
     for item in browse.items {
         println!("{} ({:?})", item.text.unwrap_or_default(), item.item_type);
-        if item.browse_key.is_some() {
-            for item in bluos.browse(item.browse_key.as_deref()).await?.items {
+        if let Some(key) = item.browse_key.as_deref() {
+            for item in bluos.browse(Some(key)).await?.items {
                 println!("  {}", item.text.unwrap_or_default());
             }
         }

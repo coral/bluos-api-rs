@@ -20,6 +20,10 @@ pub enum Error {
     #[error("Already discovering using zeroconf")]
     AlreadyDiscovering,
 
-    #[error("IDK BRO")]
+    #[cfg(feature = "discover")]
+    #[error(transparent)]
+    DiscoveryError(#[from] zeroconf::error::Error),
+
+    #[error("Unknown BluOS error")]
     Unknown,
 }

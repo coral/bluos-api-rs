@@ -3,6 +3,7 @@ use serde::{Deserialize, Serialize};
 #[derive(Debug, Serialize, Deserialize, PartialEq)]
 #[serde(rename_all = "camelCase")]
 pub struct Status {
+    #[serde(alias = "@etag")]
     pub etag: String,
     ////////////////
     // Volume
@@ -49,7 +50,7 @@ pub struct Status {
     pub song_queue_position: i64,
     /// Quality of the playing source audio:
     ///
-    /// • cd - losless audio at CD quality
+    /// • cd - lossless audio at CD quality
     /// • hd – lossless audio with higher resolution that CD quality or samplerate of 88200 samples/s or more
     /// • dolbyAudio – DolbyDigital or AC3
     /// • mqa – valid MQA audio decoded
@@ -91,7 +92,7 @@ pub struct Status {
     pub group_volume: Option<String>,
 
     ////////////////
-    // Abiltes
+    // Abilities
     /////////////////
     pub actions: Option<Actions>,
     pub can_seek: Option<u8>,
@@ -123,7 +124,7 @@ pub struct Status {
     // Undocumented
     /////////////////
     pub cursor: Option<i64>,
-    /// Most likely inidicating if the player is currently indexing
+    /// Most likely indicating if the player is currently indexing
     pub indexing: i64,
     pub mid: i64,
 }
@@ -135,13 +136,14 @@ pub struct Actions {
 
 #[derive(Debug, Serialize, Deserialize, PartialEq)]
 pub struct Action {
+    #[serde(alias = "@hide")]
     pub hide: u8,
+    #[serde(alias = "@name")]
     pub name: String,
 }
 
 #[derive(Debug, Serialize, Deserialize, PartialEq)]
 #[serde(rename_all = "camelCase")]
-#[serde(rename = "$value")]
 pub enum State {
     Stop,
     Play,
@@ -153,7 +155,7 @@ pub enum State {
 #[derive(Debug, Serialize, Deserialize, PartialEq)]
 #[serde(rename_all = "camelCase", from = "String")]
 pub enum Quality {
-    /// losless audio at CD quality
+    /// lossless audio at CD quality
     Cd,
     /// lossless audio with higher resolution that CD quality or samplerate of 88200 samples/s or more
     Hd,
@@ -171,28 +173,28 @@ impl From<String> for Quality {
     fn from(s: String) -> Self {
         use Quality::*;
 
-        return match s.as_str() {
+        match s.as_str() {
             "cd" => Cd,
             "hd" => Hd,
             "dolbyAudio" => DolbyAudio,
             "mqa" => Mqa,
             "mqaAuthored" => MqaAuthored,
             _ => Compressed(s.parse::<i64>().unwrap_or_default()),
-        };
+        }
     }
 }
 
 #[derive(Debug, Serialize, Deserialize, PartialEq)]
 #[serde(rename_all = "camelCase")]
 pub struct StateResponse {
-    #[serde(rename = "$value")]
+    #[serde(rename = "#text")]
     pub state: State,
 }
 
 #[derive(Debug, Serialize, Deserialize, PartialEq)]
 #[serde(rename_all = "camelCase")]
 pub struct IdResponse {
-    #[serde(rename = "$value")]
+    #[serde(rename = "#text")]
     pub id: Option<i64>,
 }
 
@@ -200,15 +202,19 @@ pub struct IdResponse {
 #[serde(rename_all = "camelCase")]
 pub struct Playlist {
     /// unique id for the current queue state
+    #[serde(alias = "@id")]
     pub id: i64,
     /// The current play queue name.
+    #[serde(alias = "@name")]
     pub name: Option<String>,
     /// 0 means the queue hasn’t been modified since it was loaded.
     /// 1 means the queue has been modified since it was loaded.
+    #[serde(alias = "@modified")]
     pub modified: i64,
     /// total number of tracks in the current queue
+    #[serde(alias = "@length")]
     pub length: i64,
-    #[serde(rename = "$value")]
+    #[serde(default, rename = "song", alias = "entry")]
     pub entries: Vec<PlaylistEntry>,
 }
 
@@ -216,15 +222,17 @@ pub struct Playlist {
 #[serde(rename_all = "camelCase")]
 pub struct PlaylistEntry {
     /// track position in the current queue.
-    /// If the track is currently selected, track id is same as <song> in /Status response.
+    /// If the track is currently selected, track id is same as `<song>` in /Status response.
+    #[serde(alias = "@id")]
     pub id: i64,
-    #[serde(rename = "songid")]
+    #[serde(rename = "songid", alias = "@songid")]
     pub song_id: Option<String>,
     /// = id of the album the track is in
-    #[serde(rename = "albumid")]
+    #[serde(rename = "albumid", alias = "@albumid")]
     pub album_id: Option<String>,
-    #[serde(rename = "artistid")]
+    #[serde(rename = "artistid", alias = "@artistid")]
     pub artist_id: Option<String>,
+    #[serde(alias = "@service")]
     pub service: Option<String>,
 
     pub title: Option<String>,
@@ -238,30 +246,99 @@ pub struct PlaylistEntry {
 #[derive(Debug, Serialize, Deserialize, PartialEq)]
 #[serde(rename_all = "camelCase")]
 pub struct Browse {
+    #[serde(alias = "@sid")]
     pub sid: String,
-    #[serde(rename = "type")]
+    #[serde(rename = "type", alias = "@type")]
     pub browse_type: String,
 
-    #[serde(rename = "$value")]
+    #[serde(default, rename = "item")]
     pub items: Vec<BrowseItem>,
 }
 
 #[derive(Debug, Serialize, Deserialize, PartialEq)]
 #[serde(rename_all = "camelCase")]
 pub struct BrowseItem {
+    #[serde(alias = "@image")]
     pub image: Option<String>,
+    #[serde(alias = "@serviceIcon")]
     pub service_icon: Option<String>,
+    #[serde(alias = "@serviceName")]
     pub service_name: Option<String>,
+    #[serde(alias = "@searchKey")]
     pub search_key: Option<String>,
+    #[serde(alias = "@nextKey")]
     pub next_key: Option<String>,
+    #[serde(alias = "@parentKey")]
     pub parent_key: Option<String>,
+    #[serde(alias = "@browseKey")]
     pub browse_key: Option<String>,
+    #[serde(alias = "@text")]
     pub text: Option<String>,
+    #[serde(alias = "@text2")]
     pub text2: Option<String>,
-    #[serde(rename = "type")]
+    #[serde(rename = "type", alias = "@type")]
     pub item_type: Option<String>,
+    #[serde(alias = "@playUrl")]
     pub play_url: Option<String>,
+    #[serde(alias = "@autoplayUrl")]
     pub autoplay_url: Option<String>,
+    #[serde(alias = "@contextMenuKey")]
     pub context_menu_key: Option<String>,
+    #[serde(alias = "@actionUrl")]
     pub action_url: Option<String>,
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_xml_rs::from_str;
+
+    #[test]
+    fn status_with_etag_and_actions() {
+        let status: Status = from_str(
+            r#"<status etag="abc">
+            <volume>45</volume><db>-20.5</db><mute>0</mute>
+            <repeat>2</repeat><shuffle>0</shuffle><song>1</song>
+            <actions><action hide="0" name="play"/></actions>
+            <mode>1</mode><pid>2</pid><prid>3</prid><sid>4</sid>
+            <state>pause</state><syncStat>0</syncStat><indexing>0</indexing><mid>5</mid>
+        </status>"#,
+        )
+        .unwrap();
+        assert_eq!(status.etag, "abc");
+        assert_eq!(status.actions.unwrap().action[0].name, "play");
+    }
+
+    #[test]
+    fn playback_responses() {
+        assert_eq!(
+            from_str::<StateResponse>("<state>play</state>")
+                .unwrap()
+                .state,
+            State::Play
+        );
+        assert_eq!(from_str::<IdResponse>("<id>42</id>").unwrap().id, Some(42));
+    }
+
+    #[test]
+    fn playlist_attributes_and_tracks() {
+        let queue: Playlist = from_str(
+            r#"<playlist id="7" modified="0" length="2">
+            <song id="0"><title>A &amp; B</title><quality>cd</quality></song>
+            <song id="1"><quality>320</quality></song></playlist>"#,
+        )
+        .unwrap();
+        assert_eq!(queue.id, 7);
+        assert_eq!(queue.entries[0].title.as_deref(), Some("A & B"));
+        assert_eq!(queue.entries[1].quality, Some(Quality::Compressed(320)));
+        let empty: Playlist = from_str(r#"<playlist id="8" modified="0" length="0"/>"#).unwrap();
+        assert!(empty.entries.is_empty());
+    }
+
+    #[test]
+    fn browse_attributes() {
+        let browse: Browse = from_str(r#"<browse sid="1" type="list"><item type="link" browseKey="a&amp;b"><text>Music</text></item></browse>"#).unwrap();
+        assert_eq!(browse.items[0].browse_key.as_deref(), Some("a&b"));
+        assert_eq!(browse.items[0].text.as_deref(), Some("Music"));
+    }
 }

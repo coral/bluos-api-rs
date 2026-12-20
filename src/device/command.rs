@@ -1,69 +1,70 @@
-use std::collections::HashMap;
-use std::string::ToString;
+use reqwest::{Client, RequestBuilder};
+use std::net::Ipv6Addr;
 
 pub struct Command {
-    hostname: String,
-    port: u16,
-    command_name: String,
-    params: HashMap<String, String>,
+    request: RequestBuilder,
+    params: Vec<(&'static str, String)>,
 }
 
 impl Command {
-    /// Create a new BluOS device from hostname + port
-    pub fn new(hostname: &str, port: u16, command_name: &str) -> Command {
-        Command {
-            hostname: hostname.to_string(),
-            port,
-            command_name: command_name.to_string(),
-            params: HashMap::new(),
+    pub fn new(client: &Client, hostname: &str, port: u16, action: &str) -> Self {
+        let url = if hostname.parse::<Ipv6Addr>().is_ok() {
+            format!("http://[{hostname}]:{port}/{action}")
+        } else {
+            format!("http://{hostname}:{port}/{action}")
+        };
+        Self {
+            request: client.get(url),
+            params: Vec::new(),
         }
     }
 
-    pub fn add_param<T: ToString>(&mut self, param: &str, value: T) {
-        self.params.insert(param.to_string(), value.to_string());
+    pub fn add_param(&mut self, param: &'static str, value: impl ToString) {
+        self.params.push((param, value.to_string()));
     }
 
-    pub fn add_optional<T: ToString>(&mut self, param: &str, value: Option<T>) {
-        match value {
-            Some(v) => self.add_param(param, v),
-            None => {}
+    pub fn add_optional(&mut self, param: &'static str, value: Option<impl ToString>) {
+        if let Some(value) = value {
+            self.add_param(param, value);
         }
     }
 
-    pub fn build(&self) -> String {
-        let base = format!(
-            "http://{}:{}/{}",
-            self.hostname, self.port, self.command_name
-        );
-        let mut query = String::new();
-        if self.params.len() > 0 {
-            query.push('?');
-            for (key, value) in self.params.iter() {
-                query.push_str(format!("{}={}&", key, value).as_str());
-            }
-        }
-        format!("{}{}", base, query)
+    pub fn into_request_builder(self) -> RequestBuilder {
+        self.request.query(&self.params)
     }
 }
 
 #[cfg(test)]
 mod tests {
-    use super::Command;
+    use super::*;
 
     #[test]
     fn simple_command() {
-        let cmd = Command::new("korv", 1515, "Hello");
-        let result = cmd.build();
-        assert_eq!(result, "http://korv:1515/Hello")
+        let cmd = Command::new(&Client::new(), "korv", 1515, "Hello");
+        assert_eq!(
+            cmd.into_request_builder().build().unwrap().url().as_str(),
+            "http://korv:1515/Hello"
+        );
     }
 
     #[test]
     fn command_build() {
-        let mut cmd = Command::new("korv", 10000, "Hello");
+        let mut cmd = Command::new(&Client::new(), "korv", 10000, "Hello");
         cmd.add_param("int", 123);
         cmd.add_param("string", "lol");
-        let result = cmd.build();
-        assert!(result.contains("int=123"));
-        assert!(result.contains("string=lol"));
+        assert_eq!(
+            cmd.into_request_builder().build().unwrap().url().as_str(),
+            "http://korv:10000/Hello?int=123&string=lol"
+        );
+    }
+
+    #[test]
+    fn encode_browse_keys_on_ipv6() {
+        let mut cmd = Command::new(&Client::new(), "::1", 11000, "Browse");
+        cmd.add_optional("key", Some("a&b #1"));
+        assert_eq!(
+            cmd.into_request_builder().build().unwrap().url().as_str(),
+            "http://[::1]:11000/Browse?key=a%26b+%231"
+        );
     }
 }

@@ -1,27 +1,28 @@
 [package]
 name = "bluos-api-rs"
 version = "1.1.2"
-edition = "2021"
+edition = "2024"
 license = "MIT"
 keywords = ["bluos", "control", "api"]
 categories = ["api-bindings"]
 description = "BluOS API wrappers for Rust"
 repository = "https://github.com/coral/bluos-api-rs"
 
-# See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
-
 [dependencies]
-tokio = { version = "1.16.1", features = ["macros", "rt-multi-thread"], optional = true }
-serde = { version = "1.0", features = ["derive"] }
-thiserror = "1.0.30"
-futures = "0.3.19"
-reqwest = "0.12.4"
-serde-xml-rs = "0.6.0"
-zeroconf = {version= "0.14.1", optional=true}
+tokio = { version = "1.54.2", features = ["macros", "rt-multi-thread", "sync"], optional = true }
+serde = { version = "1.0.230", features = ["derive"] }
+thiserror = "2.0.21"
+reqwest = { version = "0.13.5", default-features = false, features = ["query"] }
+serde-xml-rs = "0.8.2"
+zeroconf = { version = "0.18.0", optional = true }
 
 [dev-dependencies]
-anyhow = "1.0.53"
+anyhow = "1.0.105"
 
 [features]
 default = ["discover"]
 discover = ["tokio", "zeroconf"]
+
+[[example]]
+name = "showcase"
+required-features = ["discover"]

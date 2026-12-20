@@ -1,94 +1,80 @@
 #![cfg(feature = "discover")]
-use crate::error::Error;
-use std::any::Any;
-use std::sync::Arc;
+use crate::Error;
 use std::time::Duration;
-use tokio::sync::mpsc::{self, Receiver};
+use tokio::sync::{mpsc, oneshot};
 use zeroconf::prelude::*;
-use zeroconf::{MdnsBrowser, ServiceDiscovery, ServiceType};
+use zeroconf::{BrowserEvent, MdnsBrowser, ServiceType};
 
+#[derive(Debug)]
 pub struct DiscoveredBluOSDevice {
     pub name: String,
     pub hostname: String,
     pub port: u16,
 }
 
+#[derive(Default)]
 pub struct Discovery {
-    cancel: Option<std::sync::mpsc::Sender<bool>>,
+    // Dropping the sender tells the polling thread to stop.
+    cancel: Option<oneshot::Sender<()>>,
 }
 
 impl Discovery {
-    pub fn new() -> Discovery {
-        Discovery { cancel: None }
+    pub fn new() -> Self {
+        Self::default()
     }
-    /// Discover uses mDNS to scan the network for BluOS devices
-    /// Returns a Tokio channel that streams results as they are found
-    ///
-    /// The discovery process is cancelled on drop
-    pub async fn discover(&mut self) -> Result<Receiver<DiscoveredBluOSDevice>, Error> {
-        //Check if we're already doing this
-        if self.cancel.is_some() {
+
+    /// Stream BluOS devices found via mDNS until this discovery or the receiver is dropped.
+    pub async fn discover(&mut self) -> Result<mpsc::Receiver<DiscoveredBluOSDevice>, Error> {
+        if self.cancel.as_ref().is_some_and(|tx| !tx.is_closed()) {
             return Err(Error::AlreadyDiscovering);
         }
 
         let (tx, rx) = mpsc::channel(200);
-        let (ctx, crx): (
-            std::sync::mpsc::Sender<bool>,
-            std::sync::mpsc::Receiver<bool>,
-        ) = std::sync::mpsc::channel();
-        self.cancel = Some(ctx);
-
+        let (cancel, mut cancelled) = oneshot::channel();
+        let (ready, started) = oneshot::channel();
+        let service = ServiceType::new("musc", "tcp")?;
         tokio::task::spawn_blocking(move || {
-            let mut browser = MdnsBrowser::new(ServiceType::new("musc", "tcp").unwrap());
-
-            browser.set_service_discovered_callback(Box::new(
-                move |result: zeroconf::Result<ServiceDiscovery>,
-                      _context: Option<Arc<dyn Any>>| {
-                    let res = result.unwrap();
-                    let _ = tx.blocking_send(DiscoveredBluOSDevice {
-                        name: res.name().clone(),
-                        hostname: res.address().clone(),
-                        port: *res.port(),
+            let mut browser = MdnsBrowser::new(service);
+            let devices = tx.clone();
+            browser.set_service_callback(Box::new(move |event, _| {
+                if let Ok(BrowserEvent::Add(device)) = event {
+                    let _ = devices.try_send(DiscoveredBluOSDevice {
+                        name: device.name().clone(),
+                        hostname: device.address().clone(),
+                        port: *device.port(),
                     });
-                },
-            ));
+                }
+            }));
 
-            let event_loop = browser.browse_services().unwrap();
-
-            loop {
-                event_loop.poll(Duration::from_millis(500)).unwrap();
-
-                match crx.try_recv() {
-                    Ok(_) => return,
-                    Err(e) => match e {
-                        std::sync::mpsc::TryRecvError::Empty => {}
-                        std::sync::mpsc::TryRecvError::Disconnected => return,
-                    },
+            let event_loop = match browser.browse_services() {
+                Ok(event_loop) => event_loop,
+                Err(error) => {
+                    let _ = ready.send(Err(error));
+                    return;
+                }
+            };
+            let _ = ready.send(Ok(()));
+            while !tx.is_closed()
+                && matches!(
+                    cancelled.try_recv(),
+                    Err(oneshot::error::TryRecvError::Empty)
+                )
+            {
+                if event_loop.poll(Duration::from_millis(500)).is_err() {
+                    break;
                 }
             }
         });
 
+        started.await.map_err(|_| Error::NoBluOSError)??;
+        self.cancel = Some(cancel);
         Ok(rx)
     }
-    /// Discover one is a helper function that scans the network and returns the FIRST BluOS device it finds.
-    /// This is useful if you only have one BluOS device.
+
+    /// Return the first BluOS device found on the network.
     pub async fn discover_one() -> Result<DiscoveredBluOSDevice, Error> {
-        let mut d = Discovery::new();
-        let mut c = d.discover().await?;
-
-        let m = c.recv().await.ok_or(Error::NoBluOSError)?;
-
-        Ok(m)
-    }
-}
-
-impl Drop for Discovery {
-    fn drop(&mut self) {
-        match &self.cancel {
-            Some(c) => {
-                let _ = c.send(true);
-            }
-            None => {}
-        }
+        let mut discovery = Self::new();
+        let mut devices = discovery.discover().await?;
+        devices.recv().await.ok_or(Error::NoBluOSError)
     }
 }
